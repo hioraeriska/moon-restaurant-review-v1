@@ -1,14 +1,27 @@
-// One-Sentence Moon Restaurant Review — the entry is a single sentence.
-// This program writes that sentence to the output folder as entry.txt.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Moon Restaurant Review — one sentence, served as entry.txt.
+//
+// The review itself lives in this file. The program's whole job is
+// to carry it, untouched, into the grader's output folder.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const review =
+const sentence =
   "Five stars for the Earthrise through the window, one for the regolith in the risotto, and the waiter — who moonwalks away mid-order — still expects a tip.";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const outPath = join(outDir, "entry.txt");
+function destination(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+}
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(outPath, review, "utf8");
-console.log(`wrote ${outPath} (${review.length} characters)`);
+function serve(): void {
+  const folder = destination();
+  const filePath = join(folder, "entry.txt");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(filePath, sentence, "utf8");
+  const plated = readFileSync(filePath, "utf8");
+  if (plated !== sentence) {
+    throw new Error("review changed on the way to the table");
+  }
+  console.log(`served ${filePath} (${sentence.length} characters)`);
+}
+
+serve();
